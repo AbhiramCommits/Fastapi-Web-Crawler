@@ -6,3 +6,5 @@ beautifulsoup4
 requests
 numpy
 pydantic
+playwright
+python-dotenv

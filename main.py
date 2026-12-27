@@ -1,3 +1,5 @@
+import os
+
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi import FastAPI
@@ -15,7 +17,8 @@ app = FastAPI()
 
 embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 
-genai.configure(api_key=" ") # Gemini Api Key
+# Fails at startup when the key is not set, so a missing key is noticed at once.
+genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
 gen_model = genai.GenerativeModel(model_name="gemini-1.5-pro-latest")
 chat_session = None  
 
@@ -142,7 +145,7 @@ def chunk_text(text, max_chunk_size=500):
             current = sentence + " "
     if current:
         chunks.append(current.strip())
-#     return chunks
+    return chunks
 
 def get_top_chunks(query, chunks, k=5):
     embeddings = embedding_model.encode(chunks)
@@ -213,7 +216,6 @@ async def ask_question(req: QuestionRequest):
 
 # embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 
-# genai.configure(api_key="AIzaSyCQRPe3ituOaIQB5Ut_-gxARgLK-96sRyc")
 # gen_model = genai.GenerativeModel(model_name="gemini-1.5-pro-latest")
 # chat_session = None
 # context_store = {}
@@ -310,7 +312,6 @@ async def ask_question(req: QuestionRequest):
 #     global chat_session, gen_model
 
 #     chat_session = None
-#     genai.configure(api_key="AIzaSyCQRPe3ituOaIQB5Ut_-gxARgLK-96sRyc")  # key
 #     gen_model = genai.GenerativeModel("gemini-1.5-pro-latest")
 #     chat_session = gen_model.start_chat()
 
